@@ -1,11 +1,14 @@
 # Changelog
 
+## v1.1.2 — 2026-12-04
+- Removed Netlify and Koyeb deployment configs/docs — the app runs on Render's free
+  Blueprint (https://avix-j1s0.onrender.com). Koyeb no longer offers a free web
+  service; Netlify cannot run the Node server. No game-code changes.
+
 ## v1.1.1 — 2026-12-04
 - Product-facing UI: removed all DEMO/simulated labeling from the deposit and
   withdrawal flows (title, button, steps, receipts, toasts) — user-facing copy now
   matches the production flow.
-- Netlify support: `netlify.toml` front-door config (Netlify domain proxies
-  `/api/*` and `/events` to the Koyeb server) + DEPLOY.md Option 5.
 - Live-verified end-to-end: real STK push accepted by Safaricom (real
   CheckoutRequestID), confirmation callback credits the wallet with the M-Pesa
   receipt, withdrawal returns a processing reference.
@@ -17,8 +20,8 @@
 - Friendly error when the host can't receive Safaricom callbacks (local/port URLs).
 - WITHDRAW button in the top bar; withdrawals get a reference and
   processing → sent states; production pays via Daraja B2C.
-- Free deployment guides: Koyeb, Hugging Face Spaces (Dockerfile.hf), Render
-  (quota resets monthly), VPS. CI syntax checks on every push.
+- Free deployment guide: Render (quota resets monthly) and VPS. CI syntax checks
+  on every push.
 - Static demo clearly labeled — its deposit is simulated, never "credited".
 
 ## v1.0.0 — 2026-12-04

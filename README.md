@@ -4,11 +4,10 @@ A fully functional prototype of an Aviator-style "crash" betting game, built to 
 provably-fair round outcomes, a 5% pool business model, live multiplayer feel, and
 real **M-Pesa Daraja sandbox** deposits (STK push) into an in-game wallet.
 
-> **▶ Live demo (public URL): https://arielpoghon.github.io/avix/** — the full game
-> running in your browser. For live multiplayer rounds + real Safaricom Daraja STK
-> pushes, run the server below (two commands, zero dependencies) or deploy it free
-> in ~5 minutes — Koyeb, Hugging Face Spaces or Netlify-fronted-Koyeb (no credit
-> card) / Render (see DEPLOY.md).
+> **▶ Live app: https://avix-j1s0.onrender.com** — deployed free with this repo's
+> Render Blueprint. For live multiplayer rounds + real Safaricom Daraja STK pushes,
+> run the server below (two commands, zero dependencies) or deploy it on Render via
+> `render.yaml` (see DEPLOY.md). For 24/7 uptime, use a small VPS instead.
 
 > **Prototype status.** No real money moves: deposits run against Safaricom's Daraja
 > **sandbox** (till 174379). The full production code path (real callback endpoint,
@@ -123,13 +122,12 @@ AVIX/
 ├── server.js            # game engine + wallet + Daraja integration (zero deps)
 ├── public/index.html    # the whole UI — single self-contained file (server build)
 ├── docs/index.html      # static GitHub Pages build — same game, runs in-browser
-├── package.json         # `npm start` for hosts (Koyeb / Render / Railway / Docker)
-├── render.yaml          # one-click Render blueprint (free tier — resets monthly)
-├── netlify.toml         # Netlify front-door config (proxy to your Koyeb server)
+├── package.json         # `npm start` for hosts (Render / Railway / Docker)
+├── render.yaml          # Render Blueprint (free tier — resets monthly)
 ├── Dockerfile           # run anywhere Docker runs
-├── Dockerfile.hf        # Hugging Face Spaces variant (port 7860)
+├── Dockerfile.hf        # legacy Docker variant (port 7860; HF Docker now needs a paid plan)
 ├── start.sh             # keep-alive launcher (restarts the server if it crashes)
-├── DEPLOY.md            # public deployment guide (Koyeb / HF Spaces / Render / VPS)
+├── DEPLOY.md            # deployment guide (Render / VPS)
 ├── data/wallets.json    # wallet persistence (auto-created at runtime, gitignored)
 └── README.md
 ```
