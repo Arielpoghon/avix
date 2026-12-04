@@ -5,9 +5,11 @@ provably-fair round outcomes, a 5% pool business model, live multiplayer feel, a
 real **M-Pesa Daraja sandbox** deposits (STK push) into an in-game wallet.
 
 > **▶ Live demo (public URL): https://arielpoghon.github.io/avix/** — the full game
-> running 100% in your browser with play money and a simulated M-Pesa deposit flow.
+> running 100% in your browser with play money and a clearly-labeled **simulated**
+> M-Pesa deposit flow (nothing is sent to Safaricom on that static page).
 > For real multiplayer rounds + real Safaricom Daraja STK pushes, run the server
-> below (two commands, zero dependencies) or deploy it in ~5 minutes (see DEPLOY.md).
+> below (two commands, zero dependencies) or deploy it free in ~5 minutes —
+> Koyeb or Hugging Face Spaces (no credit card) / Render (see DEPLOY.md).
 
 > **Prototype status.** No real money moves: deposits run against Safaricom's Daraja
 > **sandbox** (till 174379). The full production code path (real callback endpoint,
