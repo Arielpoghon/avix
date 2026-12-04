@@ -1,0 +1,19 @@
+name: ci
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node --check server.js
+      - name: Check UI JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open('public/index.html').read()
+          m = re.search(r'<script>(.*?)</script>', html, re.S)
+          open('/tmp/ui.js', 'w').write(m.group(1))
+          PY
+          node --check /tmp/ui.js
