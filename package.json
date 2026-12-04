@@ -1,0 +1,13 @@
+{
+  "name": "avix",
+  "version": "1.0.0",
+  "description": "AVIX — provably-fair crash game with M-Pesa deposits (5% pool model)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,79 @@
+# Putting AVIX on the public internet
+
+This sandbox cannot hand out a public URL (no inbound internet access), but AVIX is a
+zero-dependency Node.js server — it runs anywhere in about five minutes. Pick one:
+
+## Option 1 — any VPS (recommended; ~USD 3–5/month)
+
+1. Get an Ubuntu VPS (Hetzner, DigitalOcean, Vultr, Contabo, or a local Kenyan host).
+2. Upload and run:
+   ```bash
+   scp AVIX.zip root@YOUR_SERVER:/opt/
+   ssh root@YOUR_SERVER
+   apt update && apt install -y unzip nodejs
+   cd /opt && unzip AVIX.zip && cd AVIX
+   PORT=80 setsid nohup bash start.sh &     # start.sh restarts the server if it crashes
+   ```
+3. Open `http://YOUR_SERVER_IP` — that is already a working public instance.
+4. Optional but recommended — a real domain with automatic HTTPS via Caddy:
+   ```bash
+   apt install -y caddy
+   echo "avix.yourdomain.co.ke { reverse_proxy localhost:3000 }" > /etc/caddy/Caddyfile
+   systemctl reload caddy                     # TLS certificate is issued automatically
+   ```
+
+## Option 2 — Render free tier (no credit card, public URL in ~5 minutes)
+
+Everything needed (`render.yaml`, `package.json`, `Dockerfile`) is already in this folder.
+
+1. **Put the code on GitHub** (no terminal needed — drag and drop):
+   - Log in at [github.com](https://github.com) → click **New repository** → name it `avix` → **Create**.
+   - On the empty-repo page click **"uploading an existing file"**.
+   - Drag the **contents of the AVIX folder** (server.js, package.json, render.yaml, Dockerfile,
+    public/, etc.) into the browser — not the folder itself — then **Commit changes**.
+2. **Deploy on Render** (free plan, no card):
+   - Go to [render.com](https://render.com) → **Sign in with GitHub**.
+   - Dashboard → **New +** → **Blueprint** → select the `avix` repo → **Apply**.
+   - Render reads `render.yaml`, builds, and gives you a public URL like
+     `https://avix.onrender.com` — live in about 3 minutes.
+3. In the Render dashboard (**Environment**) paste your Daraja keys and set
+   `MPESA_CALLBACK_URL` to `https://YOUR-APP.onrender.com/api/mpesa/callback`.
+
+Free-tier notes: the app sleeps after ~15 min idle (first load then takes ~30–60 s), and
+wallets reset on each redeploy (no persistent disk) — both fine for sandbox testing.
+Railway / Fly.io / any Docker host also work out of the box (a `Dockerfile` is included).
+
+## Environment variables
+
+| Variable | Example / default | Notes |
+| --- | --- | --- |
+| `PORT` | `3000` | the platform usually injects this |
+| `AVIX_MODE` | `pool` | `pool` = 5% risk-free commission · `fixed` = industry model |
+| `MPESA_ENV` | `sandbox` | switch to `live` with production keys |
+| `MPESA_CONSUMER_KEY` | (bundled sandbox key) | set your own on a public server |
+| `MPESA_CONSUMER_SECRET` | (bundled sandbox secret) | set via env, not code, in production |
+| `MPESA_PASSKEY` | (bundled sandbox passkey) | Lipa na M-Pesa Online passkey |
+| `MPESA_SHORTCODE` | `174379` | your paybill / till |
+| `MPESA_CALLBACK_URL` | `https://avix.yourdomain.co.ke/api/mpesa/callback` | **must be public HTTPS in production** |
+
+## M-Pesa: what works at each stage
+
+- **Sandbox keys (now):** Safaricom's sandbox accepts the STK push for real
+  (`ResponseCode: 0`) and the prototype auto-confirms the deposit after ~6 seconds.
+  No handset PIN prompt appears — that is a Daraja sandbox limitation, not an app bug.
+  Ideal for customer demos.
+- **Production:** submit the Daraja go-live form, swap in live credentials, set
+  `MPESA_ENV=live` and point `MPESA_CALLBACK_URL` at your public server. Deposits then
+  confirm on handset PIN entry through the real callback endpoint (already implemented,
+  idempotent, reads the M-Pesa receipt from the callback metadata).
+- **Withdrawals:** request the B2C (Business to Customer) API and wire it to the
+  withdrawal queue — the wallet ledger is already in place.
+
+## Testing on your own laptop / phone (no server needed)
+
+```bash
+unzip AVIX.zip && cd AVIX && node server.js
+```
+- Laptop: open `http://localhost:3000`
+- Phone on the same WiFi: open `http://<laptop-LAN-IP>:3000`
+  (find the IP with `ip addr | grep inet`)

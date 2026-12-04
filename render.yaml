@@ -1,0 +1,21 @@
+# Render Blueprint — free public URL in ~3 minutes (no credit card)
+# After deploy you get: https://avix.onrender.com (or your own subdomain)
+services:
+  - type: web
+    name: avix
+    runtime: node
+    plan: free
+    region: frankfurt            # closest to Kenya among free regions
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/state
+    envVars:
+      - key: AVIX_MODE
+        value: pool              # 'pool' = 5% risk-free commission · 'fixed' = industry model
+      - key: MPESA_ENV
+        value: sandbox           # switch to 'live' after Daraja go-live
+      - key: MPESA_SHORTCODE
+        value: "174379"
+      # Secrets — paste your own values in the Render dashboard (Environment):
+      # MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY,
+      # MPESA_CALLBACK_URL (set to https://YOUR-APP.onrender.com/api/mpesa/callback)
