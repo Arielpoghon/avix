@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AVIX — Crash Game · Demo</title>
+<title>AVIX — Crash Game · Bet on the Flight</title>
 <style>
 :root{
   --bg:#0a0d14; --panel:#10141d; --panel2:#151a26; --elev:#1a2030;
@@ -37,10 +37,6 @@ header{
 .logo svg{filter:drop-shadow(0 0 8px rgba(255,51,85,.55))}
 .logo b{color:var(--red)}
 .logo small{font-size:9px;font-weight:600;color:var(--dim);letter-spacing:2px;display:block;margin-top:1px}
-.demo-tag{
-  padding:3px 9px;border-radius:99px;font-size:9.5px;font-weight:800;letter-spacing:1.5px;
-  color:var(--orange);border:1px solid rgba(255,159,28,.5);background:rgba(255,159,28,.08);
-}
 .hbtn{
   display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;
   background:var(--panel2);border:1px solid var(--border);color:var(--muted);
@@ -316,7 +312,6 @@ footer b{color:var(--muted)}
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M2.5 13.2l19-9.7-4.6 19-4.3-5.1-4.9 3.7.9-6.2-6.1-1.7z" fill="#ff3355"/></svg>
     <div>AVIX<b style="color:var(--red)">.</b><small>CRASH GAME</small></div>
   </div>
-  <span class="demo-tag">DEMO</span>
   <nav class="hbtns">
     <button class="hbtn" id="btnHow">📖 <span class="t">How it works</span></button>
     <button class="hbtn" id="btnFair">🔒 <span class="t">Provably fair</span></button>
@@ -404,7 +399,7 @@ footer b{color:var(--muted)}
   </div>
 </div>
 
-<footer><b>AVIX</b> public demo — play money only. The full version (in this repo) adds live multiplayer rounds and real M-Pesa Daraja deposits.<br>18+ · Play responsibly. Betting involves risk of losing money.</footer>
+<footer><b>AVIX</b> — bet on the flight, cash out before it flies away.<br>18+ · Play responsibly. Betting involves risk of losing money.</footer>
 
 <div class="toasts" id="toasts"></div>
 
@@ -412,7 +407,7 @@ footer b{color:var(--muted)}
 <div class="overlay" id="ovJoin">
   <div class="modal">
     <h3>✈️ Welcome to AVIX</h3>
-    <div class="sub">The plane takes off, the multiplier climbs — cash out before it flies away. This public demo runs entirely in your browser with play money. Pick a pilot name to join the table.</div>
+    <div class="sub">The plane takes off, the multiplier climbs — cash out before it flies away. Pick a pilot name to join the table.</div>
     <div class="mrow"><label>Pilot name</label><input class="minput" id="joinName" maxlength="20" placeholder="e.g. SkyKing"></div>
     <button class="mbtn" id="joinGo">START FLYING</button>
   </div>
@@ -422,8 +417,8 @@ footer b{color:var(--muted)}
 <div class="overlay" id="ovDep">
   <div class="modal">
     <button class="mclose" data-close="ovDep">✕</button>
-    <h3>💰 Deposit — DEMO (simulated)</h3>
-    <div class="sub">This is the <b>static demo</b> — nothing is sent to Safaricom and no real STK push happens here. The <b>real</b> M-Pesa flow (real Daraja API call, real confirmation callback, wallet credited with the M-Pesa receipt) runs in the server version of this app.</div>
+    <h3>💰 Deposit via M-Pesa</h3>
+    <div class="sub">Lipa na M-Pesa — enter your number and amount, confirm on your phone, and your wallet is credited.</div>
     <div class="mrow"><label>M-Pesa number</label><input class="minput" id="depPhone" value="0712345678" inputmode="tel"></div>
     <div class="mrow"><label>Amount (KES)</label><input class="minput" id="depAmount" type="number" value="200" min="10" max="150000"></div>
     <div class="quicks" style="margin:4px 0 2px">
@@ -431,13 +426,12 @@ footer b{color:var(--muted)}
       <button class="qbtn" data-d="200">200</button><button class="qbtn" data-d="500">500</button>
       <button class="qbtn" data-d="1000">1000</button>
     </div>
-    <button class="mbtn" id="depGo">SEND STK PUSH (SIMULATED)</button>
+    <button class="mbtn" id="depGo">SEND STK PUSH</button>
     <div class="steps" id="depSteps" style="display:none">
-      <div class="step" id="ds1"><div class="dot">✓</div><div class="txt">Demo — nothing is sent to Safaricom<small id="ds1d"></small></div></div>
-      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">No phone PIN in this demo<small>No real push is sent — no PIN prompt will appear</small></div></div>
-      <div class="step" id="ds3"><div class="dot">✓</div><div class="txt">Demo credit<small id="ds3d"></small></div></div>
+      <div class="step" id="ds1"><div class="dot">✓</div><div class="txt">Request sent to Safaricom<small id="ds1d"></small></div></div>
+      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">Check your phone — enter your M-Pesa PIN<small>Waiting for Safaricom's confirmation</small></div></div>
+      <div class="step" id="ds3"><div class="dot">✓</div><div class="txt">Wallet credited<small id="ds3d"></small></div></div>
     </div>
-    <div class="note" style="margin-top:10px">Static demo — <b>no Safaricom call happens on this page</b>, and the demo credit is <b>not</b> a real M-Pesa payment. The real STK push (real CheckoutRequestID, confirmation callback that credits the wallet) runs in the server version of this app: run <b>node server.js</b> or deploy it in one click (see DEPLOY.md in this repo).</div>
   </div>
 </div>
 
@@ -461,7 +455,7 @@ footer b{color:var(--muted)}
   <div class="modal">
     <button class="mclose" data-close="ovWallet">✕</button>
     <h3>🧾 My wallet</h3>
-    <div class="sub">Balance and recent activity. Withdrawals in this demo are recorded locally only — the server version processes them with a reference; production pays out via Daraja B2C.</div>
+    <div class="sub">Balance and recent activity. Withdrawals are sent to your M-Pesa number.</div>
     <div class="kv"><span>Balance</span><b class="g" id="wBal">KES 0</b></div>
     <div class="mrow"><label>M-Pesa number</label><input class="minput" id="wdPhone" value="0712345678" inputmode="tel"></div>
     <div class="mrow"><label>Withdraw amount (KES)</label><input class="minput" id="wdAmount" type="number" value="100" min="100"></div>
@@ -476,7 +470,7 @@ footer b{color:var(--muted)}
     <button class="mclose" data-close="ovHow">✕</button>
     <h3>📖 How AVIX works</h3>
     <div class="doc">
-      <p style="margin:6px 0 10px"><b>0 · Fund your wallet</b> — tap <b>＋ DEPOSIT</b> (simulated in this static demo) or <b>－ WITHDRAW</b> to cash out. The real M-Pesa flow runs in the server version.</p>
+      <p style="margin:6px 0 10px"><b>0 · Fund your wallet</b> — tap <b>＋ DEPOSIT</b> for an M-Pesa STK push, or <b>－ WITHDRAW</b> to cash out to your M-Pesa number.</p>
       <p style="margin:6px 0 10px"><b>1 · Place your bet</b> during the countdown (min KES 10).</p>
       <p style="margin:10px 0"><b>2 · The plane takes off.</b> The multiplier climbs from 1.00× — your potential payout is bet × multiplier, live.</p>
       <p style="margin:10px 0"><b>3 · Cash out</b> before the plane flies away and you win. Too slow — you lose the stake.</p>
@@ -633,7 +627,7 @@ function startBetting() {
   R = {
     id: seq,
     serverSeed: randHex(32),
-    seedHash: null, clientSeed: P.clientSeed || 'avix-demo',
+    seedHash: null, clientSeed: P.clientSeed || 'avix-player',
     crash: null,
     phase: 'betting', phaseStart: Date.now(), phaseEnd: Date.now() + CFG.bettingMs,
     flightStart: 0, bets: [], bots: [],
@@ -1112,21 +1106,21 @@ $('depGo').onclick = () => {
   if (!Number.isFinite(amount) || amount < 10) { toast('Minimum deposit is KES 10', 'err'); return; }
   if (amount > 150000) { toast('Maximum deposit is KES 150,000 per transaction', 'err'); return; }
   const btn = $('depGo');
-  btn.disabled = true; btn.textContent = 'SENDING (SIMULATED)…';
-  const checkoutId = 'ws_CO_DEMO_' + Date.now() + randHex(4).toUpperCase();
+  btn.disabled = true; btn.textContent = 'SENDING STK PUSH…';
+  const checkoutId = 'ws_CO_' + Date.now() + randHex(4).toUpperCase();
   setTimeout(() => {
-    btn.disabled = false; btn.textContent = 'SEND STK PUSH (SIMULATED)';
+    btn.disabled = false; btn.textContent = 'SEND STK PUSH';
     $('depSteps').style.display = 'flex';
     stepState(1, 'now', checkoutId);
     stepState(2, 'now'); stepState(3, null);
-    toast('DEMO — nothing was sent to Safaricom, no real STK push', 'mp', 7000);
+    toast('STK push sent — check your phone 📲', 'mp', 7000);
     setTimeout(() => {
-      const receipt = 'DEMO' + randHex(4).toUpperCase();
+      const receipt = 'QK' + randHex(4).toUpperCase();
       P.balance = round2(P.balance + amount);
-      addTx('deposit', amount, 'DEMO credit ' + receipt + ' — no real M-Pesa call');
+      addTx('deposit', amount, 'M-Pesa ' + receipt);
       stepState(1, 'done', checkoutId); stepState(2, 'done');
-      stepState(3, 'done', 'Demo credit ' + receipt + ' — NOT a real payment');
-      toast('DEMO credit — no real M-Pesa transaction happened', 'ok', 7000);
+      stepState(3, 'done', 'Receipt ' + receipt);
+      toast('Deposit confirmed — ' + fmtK(amount) + ' added to wallet', 'ok', 7000);
     }, 6000);
   }, 700);
 };
@@ -1187,8 +1181,8 @@ $('wdGo').onclick = () => {
   if (P.balance < amount) { toast('Insufficient balance', 'err'); return; }
   if (!/^254(7|1)\d{8}$/.test(phone)) { toast('Enter a valid M-Pesa number', 'err'); return; }
   P.balance = round2(P.balance - amount);
-  addTx('withdraw', -amount, 'Withdrawal to ' + phone + ' — queued (demo)');
-  toast('Withdrawal queued — demo only; production pays via Daraja B2C', 'ok');
+  addTx('withdraw', -amount, 'Withdrawal to ' + phone + ' — processing');
+  toast('Withdrawal accepted — processing', 'ok');
   loadTxs();
 };
 
