@@ -1,6 +1,8 @@
 # Changelog
 
 ## v1.1.2 — 2026-12-04
+- Mobile UI: toasts are positioned below the wrapped sticky header so they no
+  longer cover the DEPOSIT / WITHDRAW buttons; clicks pass through the toast layer.
 - Removed Netlify and Koyeb deployment configs/docs — the app runs on Render's free
   Blueprint (https://avix-j1s0.onrender.com). Koyeb no longer offers a free web
   service; Netlify cannot run the Node server. No game-code changes.
