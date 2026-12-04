@@ -1,0 +1,32 @@
+# Netlify configuration for AVIX
+#
+# Netlify hosts static sites and short-lived serverless functions — it CANNOT
+# run AVIX's Node game server (the engine keeps rounds running 24/7 over a
+# long-lived SSE connection, which serverless functions do not support).
+#
+# So pick ONE of these setups:
+#
+# A) Front door (recommended): deploy the game server on Koyeb first
+#    (DEPLOY.md → Option 3), then put Netlify in front of it:
+#      1. Edit AVIX_SERVER_URL below to your Koyeb URL (https://<app>.koyeb.app)
+#      2. Deploy this repo to Netlify (publish directory: public)
+#      3. Your Netlify domain serves the game; /api/* is proxied to the server.
+#
+# B) Static-only: publish `docs/` — the in-browser build runs on Netlify with
+#    no server (no multiplayer rounds, no M-Pesa API calls from the page).
+
+[build]
+  publish = "public"
+
+# --- Setup A: proxy everything the browser needs to the real server ---
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-APP-NAME.koyeb.app/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/events"
+  to = "https://YOUR-APP-NAME.koyeb.app/events"
+  status = 200
+  force = true
