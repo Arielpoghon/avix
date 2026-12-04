@@ -884,6 +884,7 @@ $('btnHow').onclick = () => show('ovHow');
 $('btnFair').onclick = () => { renderFair(); show('ovFair'); };
 $('btnWallet').onclick = async () => { show('ovWallet'); await loadTxs(); };
 $('btnDeposit').onclick = () => { if (!S.me) return show('ovJoin'); show('ovDep'); };
+$('btnWithdraw').onclick = () => { if (!S.me) return show('ovJoin'); show('ovWallet'); loadTxs(); setTimeout(() => { const w = $('wdPhone'); if (w) w.focus(); }, 60); };
 
 $('joinGo').onclick = async () => {
   const name = ($('joinName').value || '').trim() || 'Pilot';
