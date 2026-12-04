@@ -71,6 +71,12 @@ header{
   box-shadow:0 4px 18px rgba(31,198,83,.35);transition:.15s;
 }
 .deposit:hover{filter:brightness(1.08)}
+.withdraw{
+  padding:9px 16px;border-radius:10px;font-weight:800;font-size:12.5px;letter-spacing:.5px;
+  background:linear-gradient(135deg,#2b4a63,#1a3247);color:#9fd6ff;
+  box-shadow:0 4px 18px rgba(64,128,180,.25);transition:.15s;border:1px solid #3a648a;
+}
+.withdraw:hover{filter:brightness(1.18)}
 .deposit:disabled{filter:grayscale(.8) brightness(.7);cursor:wait}
 
 /* ---------- history strip ---------- */
@@ -320,6 +326,7 @@ footer b{color:var(--muted)}
   <div class="wallet">
     <div><div class="bal" id="balance">0</div></div><div class="cur">KES</div>
     <button class="deposit" id="btnDeposit">＋ DEPOSIT</button>
+    <button class="withdraw" id="btnWithdraw">－ WITHDRAW</button>
   </div>
 </header>
 
@@ -1069,6 +1076,7 @@ $('btnHow').onclick = () => show('ovHow');
 $('btnFair').onclick = () => { renderFair(); show('ovFair'); };
 $('btnWallet').onclick = () => { show('ovWallet'); loadTxs(); };
 $('btnDeposit').onclick = () => { if (!P || !P.name) return show('ovJoin'); show('ovDep'); };
+$('btnWithdraw').onclick = () => { if (!P || !P.name) return show('ovJoin'); show('ovWallet'); loadTxs(); setTimeout(() => { const w = $('wdPhone'); if (w) w.focus(); }, 60); };
 
 $('joinGo').onclick = () => {
   const name = ($('joinName').value || '').trim() || 'Pilot';
