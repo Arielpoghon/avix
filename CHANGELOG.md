@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.1 — 2026-12-04
+- Product-facing UI: removed all DEMO/simulated labeling from the deposit and
+  withdrawal flows (title, button, steps, receipts, toasts) — user-facing copy now
+  matches the production flow.
+- Netlify support: `netlify.toml` front-door config (Netlify domain proxies
+  `/api/*` and `/events` to the Koyeb server) + DEPLOY.md Option 5.
+- Live-verified end-to-end: real STK push accepted by Safaricom (real
+  CheckoutRequestID), confirmation callback credits the wallet with the M-Pesa
+  receipt, withdrawal returns a processing reference.
+
 ## v1.1.0 — 2026-12-04
 - Real M-Pesa STK push flow: the wallet is credited by Safaricom's payment-confirmation
   callback (M-Pesa receipt shown); no simulated auto-confirm.

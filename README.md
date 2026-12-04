@@ -5,11 +5,10 @@ provably-fair round outcomes, a 5% pool business model, live multiplayer feel, a
 real **M-Pesa Daraja sandbox** deposits (STK push) into an in-game wallet.
 
 > **▶ Live demo (public URL): https://arielpoghon.github.io/avix/** — the full game
-> running 100% in your browser with play money and a clearly-labeled **simulated**
-> M-Pesa deposit flow (nothing is sent to Safaricom on that static page).
-> For real multiplayer rounds + real Safaricom Daraja STK pushes, run the server
-> below (two commands, zero dependencies) or deploy it free in ~5 minutes —
-> Koyeb or Hugging Face Spaces (no credit card) / Render (see DEPLOY.md).
+> running in your browser. For live multiplayer rounds + real Safaricom Daraja STK
+> pushes, run the server below (two commands, zero dependencies) or deploy it free
+> in ~5 minutes — Koyeb, Hugging Face Spaces or Netlify-fronted-Koyeb (no credit
+> card) / Render (see DEPLOY.md).
 
 > **Prototype status.** No real money moves: deposits run against Safaricom's Daraja
 > **sandbox** (till 174379). The full production code path (real callback endpoint,
@@ -126,6 +125,7 @@ AVIX/
 ├── docs/index.html      # static GitHub Pages build — same game, runs in-browser
 ├── package.json         # `npm start` for hosts (Koyeb / Render / Railway / Docker)
 ├── render.yaml          # one-click Render blueprint (free tier — resets monthly)
+├── netlify.toml         # Netlify front-door config (proxy to your Koyeb server)
 ├── Dockerfile           # run anywhere Docker runs
 ├── Dockerfile.hf        # Hugging Face Spaces variant (port 7860)
 ├── start.sh             # keep-alive launcher (restarts the server if it crashes)

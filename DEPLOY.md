@@ -79,6 +79,23 @@ Spaces below in the meantime).
 4. Note: free Spaces sleep after ~48 h without traffic — the next visit wakes it
    (the first load then takes ~30–60 s). Fine for testing.
 
+## Option 5 — Netlify (you already have it — as your domain in front of Koyeb)
+
+Netlify hosts static sites and serverless functions only — it **cannot run the game
+server itself** (rounds run 24/7 over a long-lived SSE connection). Two ways to use it:
+
+- **Your Netlify domain + Koyeb behind it (recommended):**
+  1. Deploy the server on Koyeb first (Option 3) — takes ~5 minutes.
+  2. Edit `AVIX_SERVER_URL`'s placeholder in `netlify.toml` (replace
+     `YOUR-APP-NAME.koyeb.app` with your Koyeb URL).
+  3. Deploy this repo to Netlify (publish directory: `public`).
+  4. Your users open your Netlify domain; the UI and every `/api/*` call and the live
+     events stream are proxied to the server. The M-Pesa callback URL is auto-detected
+     from your public host, so deposits confirm with the M-Pesa receipt.
+- **Netlify alone (static only):** publish the `docs/` folder — the in-browser build
+  runs the game client-side with no server. No M-Pesa API calls are made from the page
+  (they can only be initiated by a server, never by a static page).
+
 ## Environment variables
 
 | Variable | Example / default | Notes |
