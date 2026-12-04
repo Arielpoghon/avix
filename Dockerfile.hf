@@ -1,0 +1,16 @@
+# Hugging Face Spaces variant — HF serves Docker Spaces on port 7860.
+# Usage: create a Space (SDK: Docker), upload the repo files, and upload this
+# file RENAMED as `Dockerfile`. The app reads PORT (set to 7860 below), so the
+# public Space URL https://<you>-avix.hf.space works immediately, and the
+# M-Pesa callback URL is auto-detected from it — no other config needed.
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=7860
+COPY package.json ./
+COPY server.js ./
+COPY public ./public
+RUN npm install --omit=dev
+# AVIX has zero npm dependencies — the install above is a no-op safety net.
+EXPOSE 7860
+CMD ["node", "server.js"]
