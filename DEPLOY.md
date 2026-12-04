@@ -96,9 +96,10 @@ Spaces below in the meantime).
 ## M-Pesa: what works at each stage
 
 - **Sandbox keys (now):** Safaricom's sandbox accepts the STK push for real
-  (`ResponseCode: 0`) and the prototype auto-confirms the deposit after ~6 seconds.
-  No handset PIN prompt appears — that is a Daraja sandbox limitation, not an app bug.
-  Ideal for customer demos.
+  (`ResponseCode: 0`, real `CheckoutRequestID`), and the wallet is credited by
+  Safaricom's **real payment-confirmation callback**, M-Pesa receipt included.
+  No handset PIN prompt appears — that is a Daraja sandbox limitation, not an app bug:
+  the testbed answers the push itself. Ideal for customer demos.
 - **Production:** submit the Daraja go-live form, swap in live credentials, set
   `MPESA_ENV=live` and point `MPESA_CALLBACK_URL` at your public server. Deposits then
   confirm on handset PIN entry through the real callback endpoint (already implemented,
