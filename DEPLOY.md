@@ -86,12 +86,19 @@ server itself** (rounds run 24/7 over a long-lived SSE connection). Two ways to 
 
 - **Your Netlify domain + Koyeb behind it (recommended):**
   1. Deploy the server on Koyeb first (Option 3) — takes ~5 minutes.
-  2. Edit `AVIX_SERVER_URL`'s placeholder in `netlify.toml` (replace
-     `YOUR-APP-NAME.koyeb.app` with your Koyeb URL).
-  3. Deploy this repo to Netlify (publish directory: `public`).
+  2. On Netlify: **Site configuration → Environment variables** → add
+     `AVIX_SERVER_URL` = your Koyeb URL (e.g. `https://avix-abc123.koyeb.app`).
+     No file editing needed — the build script (`scripts/netlify-build.sh`) writes
+     the proxy redirects from that variable.
+  3. Deploy this repo to Netlify (build command and publish directory come from
+     `netlify.toml`: `bash scripts/netlify-build.sh`, publish `public`).
   4. Your users open your Netlify domain; the UI and every `/api/*` call and the live
      events stream are proxied to the server. The M-Pesa callback URL is auto-detected
      from your public host, so deposits confirm with the M-Pesa receipt.
+- **Netlify alone (no `AVIX_SERVER_URL` set):** serves the UI with no server behind
+  it — `server.js` cannot run on Netlify (static hosting + short serverless functions
+  only). A whole-repo deploy on Netlify never runs the server; deposits and live
+  rounds will not work in that mode.
 - **Netlify alone (static only):** publish the `docs/` folder — the in-browser build
   runs the game client-side with no server. No M-Pesa API calls are made from the page
   (they can only be initiated by a server, never by a static page).
