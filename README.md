@@ -122,11 +122,12 @@ AVIX/
 ├── server.js            # game engine + wallet + Daraja integration (zero deps)
 ├── public/index.html    # the whole UI — single self-contained file (server build)
 ├── docs/index.html      # static GitHub Pages build — same game, runs in-browser
-├── package.json         # `npm start` for hosts (Render / Railway / Fly / Docker)
-├── render.yaml          # one-click Render blueprint (free tier)
+├── package.json         # `npm start` for hosts (Koyeb / Render / Railway / Docker)
+├── render.yaml          # one-click Render blueprint (free tier — resets monthly)
 ├── Dockerfile           # run anywhere Docker runs
+├── Dockerfile.hf        # Hugging Face Spaces variant (port 7860)
 ├── start.sh             # keep-alive launcher (restarts the server if it crashes)
-├── DEPLOY.md            # public deployment guide (VPS / Render / Railway)
+├── DEPLOY.md            # public deployment guide (Koyeb / HF Spaces / Render / VPS)
 ├── data/wallets.json    # wallet persistence (auto-created at runtime, gitignored)
 └── README.md
 ```
