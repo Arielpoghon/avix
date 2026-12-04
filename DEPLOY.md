@@ -3,6 +3,16 @@
 This sandbox cannot hand out a public URL (no inbound internet access), but AVIX is a
 zero-dependency Node.js server — it runs anywhere in about five minutes. Pick one:
 
+| Host | Card? | Free? | Notes |
+| --- | --- | --- | --- |
+| **Koyeb** | no | free instance | GitHub deploy, no card — **easiest free option** |
+| **Hugging Face Spaces** | no | free Docker Space | `Dockerfile.hf` included (port 7860) |
+| **Render** | no | 750 h/month | quota **resets on the 1st of each month** — if you hit the cap, it returns next month |
+| **VPS** | yes | ~USD 3–5/mo | full control, never sleeps |
+
+Whichever you pick, the app **auto-detects its public URL and sends it to Safaricom as
+the M-Pesa callback** — deposits confirm for real with the M-Pesa receipt, zero config.
+
 ## Option 1 — any VPS (recommended; ~USD 3–5/month)
 
 1. Get an Ubuntu VPS (Hetzner, DigitalOcean, Vultr, Contabo, or a local Kenyan host).
@@ -44,6 +54,9 @@ Everything needed (`render.yaml`, `package.json`, `Dockerfile`) is already in th
 Free-tier notes: the app sleeps after ~15 min idle (first load then takes ~30–60 s), and
 wallets reset on each redeploy (no persistent disk) — both fine for sandbox testing.
 Railway / Fly.io / any Docker host also work out of the box (a `Dockerfile` is included).
+Render's free tier is **750 instance-hours per month and resets on the 1st** — if you
+exhausted this month's quota, it comes back at the start of next month (or use Koyeb / HF
+Spaces below in the meantime).
 
 ## Environment variables
 
