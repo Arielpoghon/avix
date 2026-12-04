@@ -422,8 +422,8 @@ footer b{color:var(--muted)}
 <div class="overlay" id="ovDep">
   <div class="modal">
     <button class="mclose" data-close="ovDep">✕</button>
-    <h3>💰 Deposit via M-Pesa</h3>
-    <div class="sub">Lipa na M-Pesa — in this demo the STK push is simulated so you can feel the flow. The full version sends a real push through Safaricom Daraja.</div>
+    <h3>💰 Deposit — DEMO (simulated)</h3>
+    <div class="sub">This is the <b>static demo</b> — nothing is sent to Safaricom and no real STK push happens here. The <b>real</b> M-Pesa flow (real Daraja API call, real confirmation callback, wallet credited with the M-Pesa receipt) runs in the server version of this app.</div>
     <div class="mrow"><label>M-Pesa number</label><input class="minput" id="depPhone" value="0712345678" inputmode="tel"></div>
     <div class="mrow"><label>Amount (KES)</label><input class="minput" id="depAmount" type="number" value="200" min="10" max="150000"></div>
     <div class="quicks" style="margin:4px 0 2px">
@@ -431,13 +431,13 @@ footer b{color:var(--muted)}
       <button class="qbtn" data-d="200">200</button><button class="qbtn" data-d="500">500</button>
       <button class="qbtn" data-d="1000">1000</button>
     </div>
-    <button class="mbtn" id="depGo">SEND STK PUSH</button>
+    <button class="mbtn" id="depGo">SEND STK PUSH (SIMULATED)</button>
     <div class="steps" id="depSteps" style="display:none">
-      <div class="step" id="ds1"><div class="dot">✓</div><div class="txt">Request sent to Safaricom<small id="ds1d"></small></div></div>
-      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">Check your phone — enter your M-Pesa PIN<small>Static UI demo — the real app waits for Safaricom's confirmation callback</small></div></div>
-      <div class="step" id="ds3"><div class="dot">✓</div><div class="txt">Wallet credited<small id="ds3d"></small></div></div>
+      <div class="step" id="ds1"><div class="dot">✓</div><div class="txt">Demo — nothing is sent to Safaricom<small id="ds1d"></small></div></div>
+      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">No phone PIN in this demo<small>No real push is sent — no PIN prompt will appear</small></div></div>
+      <div class="step" id="ds3"><div class="dot">✓</div><div class="txt">Demo credit<small id="ds3d"></small></div></div>
     </div>
-    <div class="note" style="margin-top:10px">Static demo — <b>no Safaricom call happens on this page</b>. The real STK push (real CheckoutRequestID, confirmation callback that credits the wallet) runs in the server version of this app: run <b>node server.js</b> or deploy it in one click (see DEPLOY.md in this repo).</div>
+    <div class="note" style="margin-top:10px">Static demo — <b>no Safaricom call happens on this page</b>, and the demo credit is <b>not</b> a real M-Pesa payment. The real STK push (real CheckoutRequestID, confirmation callback that credits the wallet) runs in the server version of this app: run <b>node server.js</b> or deploy it in one click (see DEPLOY.md in this repo).</div>
   </div>
 </div>
 
