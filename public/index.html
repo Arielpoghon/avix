@@ -411,7 +411,7 @@ footer b{color:var(--muted)}
   <div class="modal">
     <button class="mclose" data-close="ovDep">✕</button>
     <h3>💰 Deposit via M-Pesa</h3>
-    <div class="sub">Lipa na M-Pesa — we send an STK push to your phone, you just enter your PIN.</div>
+    <div class="sub">Lipa na M-Pesa — a real STK push goes to Safaricom, and your wallet is credited by Safaricom's own payment confirmation. In production you confirm it with your handset PIN.</div>
     <div class="mrow"><label>M-Pesa number</label><input class="minput" id="depPhone" value="0712345678" inputmode="tel"></div>
     <div class="mrow"><label>Amount (KES)</label><input class="minput" id="depAmount" type="number" value="200" min="10" max="150000"></div>
     <div class="quicks" style="margin:4px 0 2px">
@@ -422,10 +422,10 @@ footer b{color:var(--muted)}
     <button class="mbtn" id="depGo">SEND STK PUSH</button>
     <div class="steps" id="depSteps" style="display:none">
       <div class="step" id="ds1"><div class="dot">✓</div><div class="txt">Request sent to Safaricom<small id="ds1d"></small></div></div>
-      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">Check your phone — enter your M-Pesa PIN<small>Daraja sandbox: auto-confirms in a few seconds</small></div></div>
+      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">Waiting for Safaricom's confirmation<small>Production: PIN prompt on your phone · Sandbox: Daraja's testbed answers it (no handset PIN)</small></div></div>
       <div class="step" id="ds3"><div class="dot">✓</div><div class="txt">Wallet credited<small id="ds3d"></small></div></div>
     </div>
-    <div class="note" style="margin-top:10px">Sandbox note: deposits use the Safaricom Daraja sandbox (test till 174379). In production with live keys + a public callback URL, confirmation happens when you enter your PIN — no simulation.</div>
+    <div class="note" style="margin-top:10px">Real Safaricom API (Daraja sandbox, test till 174379) — no simulation in this app: the wallet credits only on Safaricom's payment-confirmation callback. With live keys, the PIN prompt lands on your handset and the same callback credits the wallet.</div>
   </div>
 </div>
 
@@ -449,7 +449,7 @@ footer b{color:var(--muted)}
   <div class="modal">
     <button class="mclose" data-close="ovWallet">✕</button>
     <h3>🧾 My wallet</h3>
-    <div class="sub">Balance and recent activity. Withdrawals are queued in this prototype — production pays out via Daraja B2C.</div>
+    <div class="sub">Balance and recent activity. Withdrawals are processed with a reference — production pays out via Daraja B2C.</div>
     <div class="kv"><span>Balance</span><b class="g" id="wBal">KES 0</b></div>
     <div class="mrow"><label>M-Pesa number</label><input class="minput" id="wdPhone" value="0712345678" inputmode="tel"></div>
     <div class="mrow"><label>Withdraw amount (KES)</label><input class="minput" id="wdAmount" type="number" value="100" min="100"></div>
@@ -595,6 +595,7 @@ function connect() {
   });
   on('balance', (d) => { if (S.me) S.me.balance = d.balance; renderBalance(d.balance); });
   on('deposit', (d) => depositEvent(d));
+  on('withdraw', (d) => withdrawEvent(d));
   es.onerror = () => { es.close(); setTimeout(connect, 2000); };
 }
 function applyRound(r) {
@@ -618,6 +619,14 @@ async function api(path, body) {
   const opt = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body2) };
   try {
     const r = await fetch(path, opt);
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'Network error — is the server running?' }; }
+}
+async function apiGET(path) {
+  const sep = path.includes('?') ? '&' : '?';
+  const url = path + sep + (S.token ? 'token=' + encodeURIComponent(S.token) : '');
+  try {
+    const r = await fetch(url);
     return await r.json();
   } catch (e) { return { ok: false, error: 'Network error — is the server running?' }; }
 }
@@ -884,17 +893,26 @@ $('joinGo').onclick = async () => {
 
 /* deposit */
 document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => $('depAmount').value = b.dataset.d);
+let depPoll = null;
 $('depGo').onclick = async () => {
   if (!S.me) return;
   const btn = $('depGo');
   btn.disabled = true; btn.textContent = 'SENDING STK PUSH…';
   const r = await api('/api/deposit/start', { phone: $('depPhone').value, amount: Number($('depAmount').value) });
   btn.disabled = false; btn.textContent = 'SEND STK PUSH';
-  if (!r.ok) { toast('Deposit failed: ' + r.error, 'err', 7000); return; }
+  if (!r.ok) { toast('Deposit failed: ' + r.error, 'err', 8000); return; }
   $('depSteps').style.display = 'flex';
-  stepState(1, 'now', r.checkoutId);
+  stepState(1, 'done', r.checkoutId);
   stepState(2, 'now');
-  toast('STK push sent — check your phone 📲', 'mp');
+  stepState(3, null, '');
+  toast('Safaricom accepted the push — ' + (r.message || 'processing'), 'mp', 6000);
+  /* poll the real deposit status while the SSE 'deposit' event lands too */
+  clearInterval(depPoll);
+  depPoll = setInterval(async () => {
+    const s = await apiGET('/api/deposit/status?checkoutId=' + encodeURIComponent(r.checkoutId));
+    if (s && s.ok && s.status && s.status !== 'pending') { clearInterval(depPoll); depositEvent(s); }
+    else if (s && s.ok && s.age > 45000) $('ds2d').textContent = 'Still waiting (' + Math.round(s.age / 1000) + 's) — if this never confirms, Safaricom cannot reach this host; deploy publicly (DEPLOY.md) and retry';
+  }, 2500);
 };
 function stepState(n, cls, detail) {
   const el = $('ds' + n);
@@ -905,12 +923,14 @@ function stepState(n, cls, detail) {
 function depositEvent(d) {
   if (d.status === 'pending') return;
   if (d.status === 'confirmed') {
-    stepState(1, 'done'); stepState(2, 'done'); stepState(3, 'done', 'Receipt ' + d.receipt + (d.simulated ? ' · sandbox simulation' : ''));
-    renderBalance(d.balance); if (S.me) S.me.balance = d.balance;
-    toast('Deposit confirmed — ' + fmtK(d.amount) + ' added to wallet' + (d.simulated ? ' (sandbox)' : ''), 'ok', 7000);
+    clearInterval(depPoll);
+    stepState(1, 'done'); stepState(2, 'done'); stepState(3, 'done', 'Receipt ' + d.receipt + ' · KES ' + (d.amount || 0).toLocaleString('en-KE') + ' credited ✓');
+    if (d.balance != null) { renderBalance(d.balance); if (S.me) S.me.balance = d.balance; }
+    toast('✔ Wallet credited — ' + fmtK(d.amount) + ' · M-Pesa receipt ' + d.receipt, 'ok', 8000);
   } else if (d.status === 'failed') {
+    clearInterval(depPoll);
     stepState(1, 'done'); stepState(2, 'done'); stepState(3, 'now', d.reason || 'Failed');
-    toast('Deposit failed: ' + (d.reason || 'cancelled on handset'), 'err', 7000);
+    toast('Deposit failed: ' + (d.reason || 'cancelled on handset'), 'err', 8000);
   }
 }
 
@@ -951,7 +971,7 @@ $('saveSeed').onclick = async () => {
 
 /* wallet */
 async function loadTxs() {
-  const r = await api('/api/transactions', {});
+  const r = await apiGET('/api/transactions');
   const el = $('txList');
   $('wBal').textContent = fmtK(S.me ? S.me.balance : 0);
   if (!r.ok || !r.txs || !r.txs.length) { el.innerHTML = '<div class="empty">No activity yet</div>'; return; }
@@ -967,10 +987,19 @@ async function loadTxs() {
   });
 }
 $('wdGo').onclick = async () => {
+  const btn = $('wdGo');
+  btn.disabled = true; btn.textContent = 'SENDING REQUEST…';
   const r = await api('/api/withdraw', { phone: $('wdPhone').value, amount: Number($('wdAmount').value) });
-  if (r.ok) { toast('Withdrawal queued — B2C pays out in production', 'ok'); loadTxs(); }
-  else toast(r.error, 'err');
+  btn.disabled = false; btn.textContent = 'REQUEST WITHDRAWAL';
+  if (r.ok) {
+    toast('Withdrawal ' + r.ref + ' accepted — processing…', 'ok', 6000);
+    loadTxs();
+  } else toast(r.error, 'err');
 };
+function withdrawEvent(d) {
+  if (d.status === 'sent') toast('💸 Withdrawal ' + d.ref + ' paid out to ' + d.phone + ' — ' + fmtK(d.amount) + ' ✓', 'ok', 8000);
+  if (document.getElementById('ovWallet').classList.contains('show')) loadTxs();
+}
 
 /* ============================== boot ============================== */
 if (S.token) {

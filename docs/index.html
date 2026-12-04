@@ -427,10 +427,10 @@ footer b{color:var(--muted)}
     <button class="mbtn" id="depGo">SEND STK PUSH</button>
     <div class="steps" id="depSteps" style="display:none">
       <div class="step" id="ds1"><div class="dot">✓</div><div class="txt">Request sent to Safaricom<small id="ds1d"></small></div></div>
-      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">Check your phone — enter your M-Pesa PIN<small>Demo: auto-confirms in ~6 seconds</small></div></div>
+      <div class="step" id="ds2"><div class="dot">✓</div><div class="txt">Check your phone — enter your M-Pesa PIN<small>Static UI demo — the real app waits for Safaricom's confirmation callback</small></div></div>
       <div class="step" id="ds3"><div class="dot">✓</div><div class="txt">Wallet credited<small id="ds3d"></small></div></div>
     </div>
-    <div class="note" style="margin-top:10px">Demo deposit — simulated instantly, no real money moves. In the full version (server.js), the STK push is real: Safaricom's Daraja sandbox accepts it and a live deployment with production keys confirms on your handset PIN.</div>
+    <div class="note" style="margin-top:10px">Static demo — <b>no Safaricom call happens on this page</b>. The real STK push (real CheckoutRequestID, confirmation callback that credits the wallet) runs in the server version of this app: run <b>node server.js</b> or deploy it in one click (see DEPLOY.md in this repo).</div>
   </div>
 </div>
 

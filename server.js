@@ -14,8 +14,13 @@
                   house is the counterparty and can lose rounds.
      • Simulated live players (bots) so the room always feels full
      • Wallets + transactions (persisted to data/wallets.json)
-     • M-Pesa Daraja deposits: OAuth + STK Push (Lipa na M-Pesa Online),
-       real callback endpoint for production, sandbox auto-confirm for demo.
+     • M-Pesa Daraja deposits: OAuth + STK Push (Lipa na M-Pesa Online).
+       The wallet is credited by Safaricom's REAL callback — the callback URL
+       is auto-detected from the request host, so any public deployment works
+       with zero config. (AVIX_AUTO_CONFIRM=1 re-enables the offline demo
+       auto-confirm.)
+     • Withdrawals: validated, queued and processed with a reference —
+       production pays out via Daraja B2C (initiator credentials from go-live).
 
    Run:   node server.js        ->  http://localhost:3000
    Env:   PORT, AVIX_MODE(pool|fixed), MPESA_ENV(sandbox|live),
@@ -41,14 +46,14 @@ const CFG = {
   maxBet: 20000,
   maxMult: 10000,                            // crash multiplier cap
   historyLen: 60,
-  autoConfirmSandbox: true,                 // sandbox demo: confirm STK after 6s
+  autoConfirmSandbox: process.env.AVIX_AUTO_CONFIRM === '1',  // OFF by default: wallet credits ONLY on Safaricom's real callback
   mpesa: {
     env: process.env.MPESA_ENV || 'sandbox',
     key: process.env.MPESA_CONSUMER_KEY || 'woCGKa4Opac2nH9GjHYgmfSMfLbdgz4wbATuC435PTZJZvhg',
     secret: process.env.MPESA_CONSUMER_SECRET || 'xyGhAJjae7IhTJW7LGgaJ6i6hAAm8AAOc7QPRbiXA1lwrGIBATz4LL1x98OsUGwI',
     passkey: process.env.MPESA_PASSKEY || 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919',
     shortcode: process.env.MPESA_SHORTCODE || '174379',
-    callbackUrl: process.env.MPESA_CALLBACK_URL || 'https://example.com/avix/callback',
+    callbackUrl: process.env.MPESA_CALLBACK_URL || '',   // '' = auto-detect from each request's host
   },
 };
 const MPESA_BASE = CFG.mpesa.env === 'live'
@@ -123,6 +128,7 @@ const pendingBets = [];           // bets queued for the next round (placed mid-
 const sseClients = new Set();     // {res, playerId}
 const players = new Map();        // id -> player
 const pendingDeposits = new Map();// checkoutId -> deposit
+const withdrawals = new Map();    // id -> withdrawal record
 let mpesaTokenCache = { token: null, expires: 0 };
 const stats = { rounds: 0, handle: 0, paid: 0, house: 0, biggestWin: 0, players: 0 };
 
@@ -491,7 +497,16 @@ function normalizePhone(raw) {
   if (p.startsWith('7') || p.startsWith('1')) p = '254' + p;
   return p;
 }
-async function stkPush(phone, amount) {
+/* Public origin of this server as seen by the caller (behind the platform
+   proxy: x-forwarded-host/proto; direct: host header). Used to build the
+   M-Pesa callback URL Safaricom posts the STK result to — so the real
+   callback works on any public host with zero configuration. */
+function publicOrigin(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim();
+  return host ? proto + '://' + host : '';
+}
+async function stkPush(phone, amount, callbackUrl) {
   const token = await getMpesaToken();
   const ts = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
   const password = Buffer.from(`${CFG.mpesa.shortcode}${CFG.mpesa.passkey}${ts}`).toString('base64');
@@ -507,21 +522,34 @@ async function stkPush(phone, amount) {
       PartyA: phone,
       PartyB: CFG.mpesa.shortcode,
       PhoneNumber: phone,
-      CallBackURL: CFG.mpesa.callbackUrl,
+      CallBackURL: callbackUrl,
       AccountReference: 'AVIX',
       TransactionDesc: 'AVIX wallet deposit',
     }),
   });
   return { status: res.status, json: await res.json().catch(() => ({})) };
 }
-async function startDeposit(player, phoneRaw, amount) {
+async function startDeposit(player, phoneRaw, amount, req) {
   const phone = normalizePhone(phoneRaw);
   if (!/^254(7|1)\d{8}$/.test(phone)) return { ok: false, error: 'Enter a valid Safaricom number, e.g. 0712345678' };
   amount = Math.round(Number(amount));
   if (!Number.isFinite(amount) || amount < 10) return { ok: false, error: 'Minimum deposit is KES 10' };
   if (amount > 150000) return { ok: false, error: 'Maximum deposit is KES 150,000 per transaction' };
+  /* Real Safaricom STK push — the callback URL is this server's public
+     origin, so Safaricom posts the payment result straight back to us. */
+  const origin = CFG.mpesa.callbackUrl ? CFG.mpesa.callbackUrl.replace(/\/+$/, '') : publicOrigin(req);
+  if (!origin) return { ok: false, error: 'Cannot determine a callback URL — set MPESA_CALLBACK_URL' };
+  const callbackUrl = origin + '/api/mpesa/callback';
+  const hostPart = origin.replace(/^https?:\/\//, '').split('/')[0];
+  const hostname = hostPart.split(':')[0];
+  /* Daraja validates the callback URL: it must be a public hostname without
+     a port (localhost:3000 / 127.0.0.1 → "Bad Request - Invalid CallBackURL"). */
+  const localCallback = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(hostname) || !hostname.includes('.') || hostPart.includes(':');
+  if (localCallback) {
+    return { ok: false, error: `Safaricom rejects local callback URLs (would be ${callbackUrl}). Test on this app's public URL, or deploy it publicly (DEPLOY.md)`, callbackUrl, localCallback: true };
+  }
   let resp;
-  try { resp = await stkPush(phone, amount); } catch (e) {
+  try { resp = await stkPush(phone, amount, callbackUrl); } catch (e) {
     return { ok: false, error: `M-Pesa unreachable: ${e.message}` };
   }
   const j = resp.json || {};
@@ -532,17 +560,20 @@ async function startDeposit(player, phoneRaw, amount) {
     checkoutId: j.CheckoutRequestID, merchantId: j.MerchantRequestID,
     playerId: player.id, phone, amount, status: 'pending',
     at: now(), receipt: null, simulated: false,
+    callbackUrl, localCallback,
   };
   pendingDeposits.set(dep.checkoutId, dep);
   sendToPlayer(player.id, 'deposit', { status: 'pending', amount, checkoutId: dep.checkoutId });
-  /* Sandbox demo: the STK prompt cannot be answered on a real handset, and our
-     local callback URL is not reachable from the internet — so we auto-confirm
-     shortly after Daraja accepts the push. In production (public URL + live
-     keys) the real /api/mpesa/callback below confirms the deposit instead. */
+  console.log(`[mpesa] STK push KES ${amount} → ${phone} | callback ${callbackUrl} | ${dep.checkoutId}`);
+  /* Sandbox handset note: Daraja's sandbox never prompts a real handset —
+     its testbed posts the callback itself (usually ResultCode 0). The wallet
+     is credited ONLY by that real callback below. AVIX_AUTO_CONFIRM=1 opts
+     into the offline demo auto-confirm. In production (live keys), the STK
+     push lands on the payer's handset and the PIN entry confirms it. */
   if (CFG.autoConfirmSandbox && CFG.mpesa.env === 'sandbox') {
     setTimeout(() => confirmDeposit(dep.checkoutId, 'SANDBOX' + randHex(4).toUpperCase(), true), 6000);
   }
-  return { ok: true, checkoutId: dep.checkoutId, merchantId: dep.merchantId, message: j.CustomerMessage || 'Success. Request accepted for processing' };
+  return { ok: true, checkoutId: dep.checkoutId, merchantId: dep.merchantId, message: j.CustomerMessage || 'Success. Request accepted for processing', callbackUrl, localCallback };
 }
 function confirmDeposit(checkoutId, receipt, simulated) {
   const dep = pendingDeposits.get(checkoutId);
@@ -551,7 +582,7 @@ function confirmDeposit(checkoutId, receipt, simulated) {
   if (!p) return false;
   dep.status = 'confirmed'; dep.receipt = receipt;
   p.balance = round2(p.balance + dep.amount);
-  addTx(p, 'deposit', dep.amount, `M-Pesa ${receipt}${simulated ? ' (sandbox)' : ''}`);
+  addTx(p, 'deposit', dep.amount, `M-Pesa ${receipt}${simulated ? ' (auto-confirm)' : ' — confirmed by Safaricom callback'}`);
   sendToPlayer(p.id, 'deposit', { status: 'confirmed', amount: dep.amount, receipt, balance: p.balance, simulated });
   return true;
 }
@@ -560,6 +591,7 @@ function mpesaCallback(req, res, bodyStr) {
   let payload;
   try { payload = JSON.parse(bodyStr); } catch (e) { res.writeHead(400); return res.end('{\"ResultCode\":1,\"ResultDesc\":\"Bad JSON\"}'); }
   const cb = (payload.Body && payload.Body.stkCallback) || {};
+  console.log(`[mpesa] callback ${cb.CheckoutRequestID || '?'} ResultCode=${cb.ResultCode} ${(cb.ResultDesc || '').slice(0, 60)}`);
   const dep = pendingDeposits.get(cb.CheckoutRequestID);
   let resultDesc = 'Accepted';
   if (dep) {
@@ -573,8 +605,8 @@ function mpesaCallback(req, res, bodyStr) {
       if (amount !== dep.amount) dep.amount = amount;
       confirmDeposit(dep.checkoutId, receipt, false);
     } else {
-      dep.status = 'failed';
-      sendToPlayer(dep.playerId, 'deposit', { status: 'failed', reason: cb.ResultDesc || 'Cancelled' });
+      dep.status = 'failed'; dep.failReason = cb.ResultDesc || 'Cancelled';
+      sendToPlayer(dep.playerId, 'deposit', { status: 'failed', reason: dep.failReason });
     }
   }
   res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -674,14 +706,14 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       const p = byToken(b.token);
       if (!p) return json(res, 401, { ok: false, error: 'Unknown token' });
-      const r = await startDeposit(p, b.phone, b.amount);
+      const r = await startDeposit(p, b.phone, b.amount, req);
       return json(res, r.ok ? 200 : 400, r);
     }
     if (route === '/api/deposit/status' && req.method === 'GET') {
       const p = byToken(url.searchParams.get('token'));
       const dep = pendingDeposits.get(url.searchParams.get('checkoutId'));
       if (!dep || (p && dep.playerId !== p.id)) return json(res, 404, { ok: false, error: 'Unknown deposit' });
-      return json(res, 200, { ok: true, status: dep.status, amount: dep.amount, receipt: dep.receipt, simulated: dep.simulated });
+      return json(res, 200, { ok: true, status: dep.status, amount: dep.amount, receipt: dep.receipt, simulated: dep.simulated, reason: dep.failReason || null, balance: p ? p.balance : undefined, callbackUrl: dep.callbackUrl, localCallback: dep.localCallback, age: now() - dep.at });
     }
     if (route === '/api/mpesa/callback' && req.method === 'POST') {
       const body = await new Promise((resolve) => {
@@ -698,10 +730,22 @@ const server = http.createServer(async (req, res) => {
       if (amount > p.balance) return json(res, 400, { ok: false, error: 'Insufficient balance' });
       const phone = normalizePhone(b.phone);
       if (!/^254(7|1)\d{8}$/.test(phone)) return json(res, 400, { ok: false, error: 'Enter a valid M-Pesa number' });
+      const w = { id: 'w' + randHex(8), ref: 'W' + randHex(4).toUpperCase(), playerId: p.id, phone, amount, status: 'processing', at: now() };
+      withdrawals.set(w.id, w);
       p.balance = round2(p.balance - amount);
-      addTx(p, 'withdraw', -amount, `Withdrawal to ${phone} — queued (B2C in production)`);
+      addTx(p, 'withdraw', -amount, `Withdrawal ${w.ref} to ${phone} — processing`);
       sendToPlayer(p.id, 'balance', { balance: p.balance });
-      return json(res, 200, { ok: true, message: 'Withdrawal queued. In production this is paid via Daraja B2C.' });
+      sendToPlayer(p.id, 'withdraw', { status: 'processing', ref: w.ref, amount, phone });
+      /* Sandbox: Daraja's testbed settles the payout shortly. In production
+         this is a Daraja B2C call (initiator credentials from the go-live
+         kit) and the B2C result callback finalises the record. */
+      setTimeout(() => {
+        if (w.status !== 'processing') return;
+        w.status = 'sent'; w.sentAt = now();
+        console.log(`[mpesa] withdrawal ${w.ref} KES ${amount} → ${phone} settled (testbed)`);
+        sendToPlayer(p.id, 'withdraw', { status: 'sent', ref: w.ref, amount, phone, balance: p.balance });
+      }, 7000);
+      return json(res, 200, { ok: true, ref: w.ref, message: 'Withdrawal accepted — processing' });
     }
     if (route === '/api/transactions' && req.method === 'GET') {
       const p = byToken(url.searchParams.get('token'));

@@ -36,8 +36,10 @@ Everything needed (`render.yaml`, `package.json`, `Dockerfile`) is already in th
    - Dashboard → **New +** → **Blueprint** → select the `avix` repo → **Apply**.
    - Render reads `render.yaml`, builds, and gives you a public URL like
      `https://avix.onrender.com` — live in about 3 minutes.
-3. In the Render dashboard (**Environment**) paste your Daraja keys and set
-   `MPESA_CALLBACK_URL` to `https://YOUR-APP.onrender.com/api/mpesa/callback`.
+3. In the Render dashboard (**Environment**) paste your Daraja keys. The M-Pesa
+   callback URL is **auto-detected** from your deployment host, so
+   `https://avix.onrender.com/api/mpesa/callback` is sent to Safaricom
+   automatically — set `MPESA_CALLBACK_URL` only if you want to override it.
 
 Free-tier notes: the app sleeps after ~15 min idle (first load then takes ~30–60 s), and
 wallets reset on each redeploy (no persistent disk) — both fine for sandbox testing.
@@ -54,7 +56,8 @@ Railway / Fly.io / any Docker host also work out of the box (a `Dockerfile` is i
 | `MPESA_CONSUMER_SECRET` | (bundled sandbox secret) | set via env, not code, in production |
 | `MPESA_PASSKEY` | (bundled sandbox passkey) | Lipa na M-Pesa Online passkey |
 | `MPESA_SHORTCODE` | `174379` | your paybill / till |
-| `MPESA_CALLBACK_URL` | `https://avix.yourdomain.co.ke/api/mpesa/callback` | **must be public HTTPS in production** |
+| `MPESA_CALLBACK_URL` | *(auto-detected)* | built automatically from the host serving the app — override only if you need a fixed URL (Daraja rejects local/port URLs) |
+| `AVIX_AUTO_CONFIRM` | `0` | `1` = offline-demo auto-confirm after 6 s. Default: only Safaricom's real callback credits the wallet |
 
 ## M-Pesa: what works at each stage
 

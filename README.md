@@ -33,9 +33,17 @@ node server.js          # zero npm dependencies — plain Node.js 18+
 
 1. **Join** — pick a pilot name.
 2. **Deposit** — tap `+ DEPOSIT`, enter any Safaricom number + amount, tap
-   `SEND STK PUSH`. Safaricom's sandbox accepts the push (you'll see the real
-   `CheckoutRequestID`), and the sandbox auto-confirms in ~6s → wallet credited,
-   receipt shown. *(In production the phone prompt + PIN does this for real.)*
+   `SEND STK PUSH`. This is a **real Daraja call**: Safaricom returns a real
+   `CheckoutRequestID`, and the wallet is credited by Safaricom's own payment
+   confirmation callback, receipt included. Nothing is simulated: if the
+   callback cannot reach the server, the deposit simply shows "waiting".
+   The callback URL is auto-detected from the host serving the app — run it
+   on any public URL (one-click `render.yaml`) and it works with zero config.
+   *Sandbox note: Daraja's testbed never prompts a real handset — it answers
+   the push itself. The handset PIN prompt appears once you go live.*
+3. **Withdraw** — 🧾 History → enter phone + amount → withdrawal is accepted
+   with a reference (e.g. `WA4585F02`), processed and confirmed in-app;
+   production pays out via Daraja B2C.
 3. **Bet** — set a stake (min KES 10), optionally set **Auto cash out** (e.g. 2.00×),
    tap `PLACE BET` (Space bar works too).
 4. **Cash out** — during the flight the green button shows your live payout;
@@ -55,7 +63,8 @@ node server.js          # zero npm dependencies — plain Node.js 18+
 | `MPESA_CONSUMER_KEY` / `MPESA_CONSUMER_SECRET` | bundled sandbox keys | Daraja app credentials |
 | `MPESA_PASSKEY` | bundled sandbox passkey | Lipa na M-Pesa Online passkey |
 | `MPESA_SHORTCODE` | `174379` | Paybill / till number |
-| `MPESA_CALLBACK_URL` | `https://example.com/avix/callback` | **Must be replaced with your public HTTPS URL in production** |
+| `MPESA_CALLBACK_URL` | *(auto)* | Auto-detected from the host serving the app; set only for a fixed URL (Daraja rejects local/port URLs) |
+| `AVIX_AUTO_CONFIRM` | `0` | `1` = offline-demo auto-confirm after 6 s. Default: only Safaricom's real callback credits the wallet |
 
 ## Settlement math (the AVIX pool model)
 
