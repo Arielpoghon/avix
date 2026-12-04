@@ -58,6 +58,16 @@ Render's free tier is **750 instance-hours per month and resets on the 1st** —
 exhausted this month's quota, it comes back at the start of next month (or use Koyeb / HF
 Spaces below in the meantime).
 
+## Option 3 — Koyeb (free, no credit card, ~5 minutes)
+
+1. Go to [koyeb.com](https://www.koyeb.com) → **Sign up with GitHub**.
+2. **Create App** → **GitHub** → pick the `avix` repo.
+3. Build is auto-detected (Node); Koyeb injects `PORT` and exposes it with a public
+   HTTPS route — the app reads `PORT` already, so nothing to configure.
+4. **Deploy.** You get `https://<your-app>.koyeb.app` — deposits confirm there for real
+   (the callback URL is auto-detected from that host).
+5. Optional — in **Environment**, set your own Daraja keys instead of the bundled ones.
+
 ## Environment variables
 
 | Variable | Example / default | Notes |
