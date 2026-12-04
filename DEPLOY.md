@@ -68,6 +68,17 @@ Spaces below in the meantime).
    (the callback URL is auto-detected from that host).
 5. Optional — in **Environment**, set your own Daraja keys instead of the bundled ones.
 
+## Option 4 — Hugging Face Spaces (free Docker, no credit card)
+
+1. Go to [huggingface.co](https://huggingface.co) → sign up → **New Space** → name it
+   `avix`, **SDK: Docker**, visibility: Public.
+2. Upload the repo files (**Files** → **Add file** → *Upload files*): `server.js`,
+   `package.json`, `public/`, and `Dockerfile.hf` **renamed to `Dockerfile`**
+   (it sets the port HF expects, 7860).
+3. The Space builds itself and serves `https://<your-username>-avix.hf.space`.
+4. Note: free Spaces sleep after ~48 h without traffic — the next visit wakes it
+   (the first load then takes ~30–60 s). Fine for testing.
+
 ## Environment variables
 
 | Variable | Example / default | Notes |
