@@ -461,7 +461,7 @@ footer b{color:var(--muted)}
   <div class="modal">
     <button class="mclose" data-close="ovWallet">✕</button>
     <h3>🧾 My wallet</h3>
-    <div class="sub">Balance and recent activity. Withdrawals are queued in this demo — production pays out via Daraja B2C.</div>
+    <div class="sub">Balance and recent activity. Withdrawals in this demo are recorded locally only — the server version processes them with a reference; production pays out via Daraja B2C.</div>
     <div class="kv"><span>Balance</span><b class="g" id="wBal">KES 0</b></div>
     <div class="mrow"><label>M-Pesa number</label><input class="minput" id="wdPhone" value="0712345678" inputmode="tel"></div>
     <div class="mrow"><label>Withdraw amount (KES)</label><input class="minput" id="wdAmount" type="number" value="100" min="100"></div>
@@ -1111,21 +1111,21 @@ $('depGo').onclick = () => {
   if (!Number.isFinite(amount) || amount < 10) { toast('Minimum deposit is KES 10', 'err'); return; }
   if (amount > 150000) { toast('Maximum deposit is KES 150,000 per transaction', 'err'); return; }
   const btn = $('depGo');
-  btn.disabled = true; btn.textContent = 'SENDING STK PUSH…';
-  const checkoutId = 'ws_CO_' + Date.now() + randHex(4).toUpperCase();
+  btn.disabled = true; btn.textContent = 'SENDING (SIMULATED)…';
+  const checkoutId = 'ws_CO_DEMO_' + Date.now() + randHex(4).toUpperCase();
   setTimeout(() => {
-    btn.disabled = false; btn.textContent = 'SEND STK PUSH';
+    btn.disabled = false; btn.textContent = 'SEND STK PUSH (SIMULATED)';
     $('depSteps').style.display = 'flex';
     stepState(1, 'now', checkoutId);
     stepState(2, 'now'); stepState(3, null);
-    toast('STK push sent — check your phone 📲 (demo)', 'mp');
+    toast('DEMO — nothing was sent to Safaricom, no real STK push', 'mp', 7000);
     setTimeout(() => {
       const receipt = 'DEMO' + randHex(4).toUpperCase();
       P.balance = round2(P.balance + amount);
-      addTx('deposit', amount, 'M-Pesa ' + receipt + ' (simulated)');
+      addTx('deposit', amount, 'DEMO credit ' + receipt + ' — no real M-Pesa call');
       stepState(1, 'done', checkoutId); stepState(2, 'done');
-      stepState(3, 'done', 'Receipt ' + receipt + ' · simulated');
-      toast('Deposit confirmed — ' + fmtK(amount) + ' added to wallet (demo)', 'ok', 7000);
+      stepState(3, 'done', 'Demo credit ' + receipt + ' — NOT a real payment');
+      toast('DEMO credit — no real M-Pesa transaction happened', 'ok', 7000);
     }, 6000);
   }, 700);
 };
